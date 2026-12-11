@@ -83,22 +83,29 @@ export function Header({ lang, t }: { lang: Locale; t: Messages }) {
   useEffect(() => {
     if (open) {
       lastFocus.current = document.activeElement as HTMLElement;
-      setShown(true);
-      const r = requestAnimationFrame(() => requestAnimationFrame(() => setOn(true)));
       document.body.style.overflow = "hidden";
+      let r = requestAnimationFrame(() => {
+        setShown(true);
+        r = requestAnimationFrame(() => (r = requestAnimationFrame(() => setOn(true))));
+      });
       return () => cancelAnimationFrame(r);
     }
-    setOn(false);
     document.body.style.overflow = "";
+    const r = requestAnimationFrame(() => setOn(false));
     const id = setTimeout(() => setShown(false), 420);
     lastFocus.current?.focus?.();
-    return () => clearTimeout(id);
+    return () => {
+      clearTimeout(id);
+      cancelAnimationFrame(r);
+    };
   }, [open]);
 
   // fermer quand on change de page
-  useEffect(() => {
+  const [path, setPath] = useState(pathname);
+  if (path !== pathname) {
+    setPath(pathname);
     setOpen(false);
-  }, [pathname]);
+  }
 
   useEffect(() => {
     if (!shown) return;

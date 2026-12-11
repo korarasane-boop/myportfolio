@@ -40,6 +40,8 @@ export function Intro({ t }: { t: Messages["intro"] }) {
   }, []);
 
   // déjà vue pendant cette session (ou animations réduites) : pas d'intro
+  // lecture unique du navigateur (session, taille d'écran) au montage
+  /* eslint-disable react-hooks/set-state-in-effect */
   useLayoutEffect(() => {
     if (document.documentElement.classList.contains("intro-seen")) {
       setAlive(false);
@@ -51,6 +53,7 @@ export function Intro({ t }: { t: Messages["intro"] }) {
     const r = markRef.current?.getBoundingClientRect();
     if (r) setStart({ x: r.left + r.width / 2, y: r.top + r.height / 2, s: r.height });
   }, []);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 

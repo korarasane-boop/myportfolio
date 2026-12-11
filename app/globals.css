@@ -19,6 +19,8 @@
   --muted: #6b5557;
   --mutedDark: #c9b3b0;
 
+}
+:root, [data-theme="light"] {
   --bg: #fdf5f2;
   --bg2: #faebe6;
   --card: #ffffff;
@@ -104,6 +106,7 @@ button { cursor: pointer; }
 .skip { position: absolute; left: -9999px; top: 8px; z-index: 100; }
 .skip:focus { left: 8px; background: var(--blush); color: var(--night); padding: 8px 14px; border-radius: 999px; }
 
+@layer components {
 /* ------------------------------------------------------------------ Typo */
 .t-display, .t-h1, .t-h2, .t-h3 { font-weight: 700; letter-spacing: -0.025em; line-height: 1.06; }
 .t-display { font-size: 40px; }
@@ -199,6 +202,8 @@ button { cursor: pointer; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 .placeholder { font-family: var(--font-serif); font-style: italic; }
+
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }

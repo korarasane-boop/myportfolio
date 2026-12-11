@@ -39,7 +39,7 @@ export function ContactForm({ lang, t }: { lang: Locale; t: Messages["contact"] 
   }, [open]);
 
   const err = state.errors || {};
-  const Err = ({ k, msg }: { k: string; msg: string }) => (err[k] ? <p className="text-[13px] text-[#B42318] dark:text-[#F2988A]">{msg}</p> : null);
+  const showErr = (k: string, msg: string) => (err[k] ? <p className="text-[13px] text-[#B42318] dark:text-[#F2988A]">{msg}</p> : null);
 
   return (
     <form ref={formRef} action={action} noValidate className="card flex w-full flex-col gap-[18px] rounded-[28px] p-5 lg:w-[620px] lg:shrink-0 lg:p-8">
@@ -55,12 +55,12 @@ export function ContactForm({ lang, t }: { lang: Locale; t: Messages["contact"] 
       <label className="flex flex-col gap-2">
         <span className="text-sm font-medium">{t.name}</span>
         <input name="name" required maxLength={100} autoComplete="name" placeholder={t.namePh} className={field} aria-invalid={!!err.name} />
-        <Err k="name" msg={t.errName} />
+        {showErr("name", t.errName)}
       </label>
       <label className="flex flex-col gap-2">
         <span className="text-sm font-medium">{t.email}</span>
         <input name="email" type="email" required maxLength={200} autoComplete="email" placeholder={t.emailPh} className={field} aria-invalid={!!err.email} />
-        <Err k="email" msg={t.errEmail} />
+        {showErr("email", t.errEmail)}
       </label>
       <div className="relative flex flex-col gap-2">
         <span id="subj-l" className="text-sm font-medium">
@@ -111,13 +111,13 @@ export function ContactForm({ lang, t }: { lang: Locale; t: Messages["contact"] 
       <label className="flex flex-col gap-2">
         <span className="text-sm font-medium">{t.message}</span>
         <textarea name="message" required minLength={20} maxLength={5000} rows={5} placeholder={t.messagePh} className={`${field} min-h-[120px] resize-y`} aria-invalid={!!err.message} />
-        <Err k="message" msg={t.errMessage} />
+        {showErr("message", t.errMessage)}
       </label>
       <label className="flex items-start gap-2.5">
         <input type="checkbox" name="consent" className="mt-0.5 h-5 w-5 shrink-0 rounded-md accent-[var(--ac)]" />
         <span className="text-[13px] text-mu">{t.consent}</span>
       </label>
-      <Err k="consent" msg={t.errConsent} />
+      {showErr("consent", t.errConsent)}
       {siteKey && (
         <>
           <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />
