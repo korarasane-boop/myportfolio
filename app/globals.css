@@ -1,0 +1,215 @@
+@import "tailwindcss";
+
+/* Mode sombre piloté par [data-theme="dark"] sur <html> */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ------------------------------------------------------------------ Tokens
+   Noms identiques aux variables Figma « LadyCreAItive » (brand/… et theme/…). */
+:root {
+  --night: #140d0e;
+  --cocoa: #241718;
+  --blush: #f7d6cf;
+  --blush50: #fdf5f2;
+  --blush200: #f2c4ba;
+  --rose: #e8a598;
+  --terra: #b0503e;
+  --terraDeep: #8e3b2d;
+  --champagne: #e9c9a8;
+  --ink: #1e1416;
+  --muted: #6b5557;
+  --mutedDark: #c9b3b0;
+
+}
+:root, [data-theme="light"] {
+  --bg: #fdf5f2;
+  --bg2: #faebe6;
+  --card: #ffffff;
+  --tx: #1e1416;
+  --mu: #6b5557;
+  --ac: #b0503e;
+  --btn: #1e1416;
+  --onBtn: #fdf5f2;
+  --gl: rgb(255 255 255 / 0.66);
+  --glLine: rgb(30 20 22 / 0.08);
+  --line: rgb(30 20 22 / 0.1);
+  --halo: #f2c4ba;
+  --soft: #f7d6cf;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --px: 20px;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --bg: #140d0e;
+  --bg2: #1e1416;
+  --card: #241718;
+  --tx: #fdf5f2;
+  --mu: #c9b3b0;
+  --ac: #e8a598;
+  --btn: #f7d6cf;
+  --onBtn: #140d0e;
+  --gl: rgb(247 214 207 / 0.07);
+  --glLine: rgb(247 214 207 / 0.14);
+  --line: rgb(247 214 207 / 0.12);
+  --halo: #8e3b2d;
+  --soft: #2e1d1f;
+  color-scheme: dark;
+}
+@media (min-width: 1024px) {
+  :root { --px: 120px; }
+}
+
+@theme inline {
+  --color-night: var(--night);
+  --color-cocoa: var(--cocoa);
+  --color-blush: var(--blush);
+  --color-blush50: var(--blush50);
+  --color-blush200: var(--blush200);
+  --color-rose: var(--rose);
+  --color-terra: var(--terra);
+  --color-terraDeep: var(--terraDeep);
+  --color-champagne: var(--champagne);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-mutedDark: var(--mutedDark);
+  --color-bg: var(--bg);
+  --color-bg2: var(--bg2);
+  --color-card: var(--card);
+  --color-tx: var(--tx);
+  --color-mu: var(--mu);
+  --color-ac: var(--ac);
+  --color-btn: var(--btn);
+  --color-onBtn: var(--onBtn);
+  --color-line: var(--line);
+  --color-soft: var(--soft);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+/* ------------------------------------------------------------------ Base */
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--bg);
+  color: var(--tx);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.4s var(--ease), color 0.4s var(--ease);
+}
+::selection { background: var(--blush); color: var(--night); }
+:focus-visible { outline: 2px solid var(--ac); outline-offset: 3px; border-radius: 8px; }
+.dk :focus-visible { outline-color: var(--blush); }
+img, svg, video { display: block; }
+button { cursor: pointer; }
+.skip { position: absolute; left: -9999px; top: 8px; z-index: 100; }
+.skip:focus { left: 8px; background: var(--blush); color: var(--night); padding: 8px 14px; border-radius: 999px; }
+
+@layer components {
+/* ------------------------------------------------------------------ Typo */
+.t-display, .t-h1, .t-h2, .t-h3 { font-weight: 700; letter-spacing: -0.025em; line-height: 1.06; }
+.t-display { font-size: 40px; }
+.t-h1 { font-size: 34px; }
+.t-h1p { font-size: 38px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.06; }
+.t-h2 { font-size: 30px; }
+.t-h3 { font-size: 20px; line-height: 1.25; letter-spacing: -0.01em; }
+.t-lg { font-size: 17px; line-height: 1.55; }
+@media (min-width: 1024px) {
+  .t-display { font-size: 84px; }
+  .t-h1 { font-size: 60px; }
+  .t-h1p { font-size: 64px; }
+  .t-h2 { font-size: 44px; }
+  .t-h3 { font-size: 24px; }
+  .t-lg { font-size: 19px; }
+}
+.mix em, em.mix { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: 0; color: var(--ac); }
+.dk .mix em, .dk em.mix { color: var(--blush); }
+.on-light .mix em { color: var(--terra); }
+.label { font-size: 12px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; }
+.mono { font-family: var(--font-mono); }
+
+/* ------------------------------------------------------------------ Layout */
+.wrap { width: 100%; padding-inline: var(--px); }
+.inner { width: 100%; max-width: 1200px; margin-inline: auto; }
+.sec { position: relative; overflow: hidden; padding: 64px var(--px); }
+@media (min-width: 1024px) { .sec { padding-block: 120px; } }
+
+/* Haut de page sombre (identique en clair et en sombre) */
+.dk { color: var(--blush50); }
+.top { position: relative; overflow: hidden; background: linear-gradient(180deg, var(--night), var(--cocoa)); color: var(--blush50); padding: 0 var(--px) 44px; }
+@media (min-width: 1024px) { .top { padding-bottom: 80px; } }
+.halo { position: absolute; border-radius: 50%; pointer-events: none; filter: blur(70px); }
+.halo-a { width: 440px; height: 440px; right: -110px; top: -140px; background: rgb(247 214 207 / 0.22); }
+.halo-b { width: 360px; height: 360px; left: -180px; top: 260px; background: rgb(176 80 62 / 0.25); }
+@media (min-width: 1024px) {
+  .halo-a { width: 640px; height: 640px; left: 620px; right: auto; filter: blur(110px); }
+  .halo-b { width: 520px; height: 520px; left: -200px; top: 300px; filter: blur(100px); }
+}
+
+/* ------------------------------------------------------------------ Verre */
+.glass-dark { background: rgb(247 214 207 / 0.07); border: 1px solid rgb(247 214 207 / 0.14); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+.glass-bar { background: rgb(20 13 14 / 0.62); border: 1px solid rgb(247 214 207 / 0.12); backdrop-filter: blur(24px) saturate(1.8); -webkit-backdrop-filter: blur(24px) saturate(1.8); }
+.glass-light { background: var(--gl); border: 1px solid var(--glLine); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-dark { background: rgb(36 23 24 / 0.95); }
+  .glass-bar { background: rgb(20 13 14 / 0.96); }
+}
+
+/* ------------------------------------------------------------------ Boutons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; padding: 15px 24px; font-size: 15px; font-weight: 600; line-height: 1.2; white-space: nowrap; transition: transform 0.2s var(--ease), background-color 0.2s, opacity 0.2s; }
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(0) scale(0.98); }
+.btn-sm { padding: 11px 16px; font-size: 14px; }
+.btn-blush { background: var(--blush); color: var(--night); }
+.btn-blush:hover { background: var(--blush200); }
+.btn-ink { background: var(--btn); color: var(--onBtn); }
+.btn-glass { color: var(--blush50); }
+.btn-glassL { color: var(--tx); }
+.btn-link { padding: 0; color: var(--ac); font-weight: 600; }
+.btn-link:hover { transform: none; text-decoration: underline; text-underline-offset: 4px; }
+
+.badge { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 8px 14px; font-size: 12px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; }
+.chip { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 8px 16px; font-size: 14px; font-weight: 500; transition: background-color 0.2s, color 0.2s; }
+.chip-on { background: var(--btn); color: var(--onBtn); }
+.dk .chip-on { background: var(--blush); color: var(--night); }
+.chip-off { background: var(--gl); border: 1px solid var(--glLine); color: var(--tx); }
+.dk .chip-off { background: rgb(247 214 207 / 0.07); border-color: rgb(247 214 207 / 0.14); color: var(--blush50); }
+.tool { border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 500; background: var(--soft); color: var(--tx); }
+
+.card { background: var(--card); border: 1px solid var(--line); box-shadow: 0 16px 36px rgb(30 20 22 / 0.12); }
+[data-theme="dark"] .card { box-shadow: 0 16px 36px rgb(0 0 0 / 0.3); }
+.card-flat { background: var(--card); border: 1px solid var(--line); }
+.ico { display: inline-flex; align-items: center; justify-content: center; padding: 12px; border-radius: 16px; background: var(--soft); color: var(--ac); }
+
+/* ------------------------------------------------------------------ Mot qui s'échange (web ⇄ mobile) */
+.swap { display: inline-grid; vertical-align: bottom; overflow: hidden; height: 1.25em; }
+.swap > span { grid-area: 1 / 1; font-family: var(--font-serif); font-style: italic; color: var(--blush); font-size: 1.2em; line-height: 1.05; transition: transform 0.6s var(--ease), opacity 0.6s; }
+.swap > span[data-on="false"] { transform: translateY(110%); opacity: 0; }
+.swap > span[data-on="past"] { transform: translateY(-110%); opacity: 0; }
+
+/* ------------------------------------------------------------------ Captures qui défilent toutes seules */
+@keyframes autoscroll { 0%, 8% { transform: translateY(0); } 46%, 54% { transform: translateY(var(--dist)); } 92%, 100% { transform: translateY(0); } }
+.scroller { position: relative; overflow: hidden; }
+.scroller > .site { animation: autoscroll var(--dur, 14s) var(--ease) infinite; animation-delay: var(--delay, 0s); }
+.scroller:hover > .site { animation-play-state: paused; }
+
+/* ------------------------------------------------------------------ Révélation au scroll */
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s var(--ease), transform 0.7s var(--ease); }
+.reveal.in { opacity: 1; transform: none; }
+
+/* ------------------------------------------------------------------ Divers */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+.placeholder { font-family: var(--font-serif); font-style: italic; }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+  .reveal { opacity: 1; transform: none; }
+}
+
+/* ------------------------------------------------------------------ Intro (une fois par session) */
+html.intro-seen .intro { display: none; }
+html.intro-on body { overflow: hidden; }
