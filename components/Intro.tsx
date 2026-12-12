@@ -47,13 +47,27 @@ export function Intro({ t }: { t: Messages["intro"] }) {
       setAlive(false);
       return;
     }
-    const m = matchMedia("(min-width: 1024px)");
-    setDesk(m.matches);
+    setDesk(matchMedia("(min-width: 1024px)").matches);
     setVh(window.innerHeight);
-    const r = markRef.current?.getBoundingClientRect();
-    if (r) setStart({ x: r.left + r.width / 2, y: r.top + r.height / 2, s: r.height });
   }, []);
   /* eslint-enable react-hooks/set-state-in-effect */
+
+  // position de la marque dans le logo complet : mesurée après la mise en page finale
+  // (taille ordinateur, polices chargées) et à chaque redimensionnement
+  useLayoutEffect(() => {
+    if (step !== 0) return;
+    const measure = () => {
+      const d = matchMedia("(min-width: 1024px)").matches;
+      setDesk(d);
+      setVh(window.innerHeight);
+      const r = markRef.current?.getBoundingClientRect();
+      if (r && r.height) setStart({ x: r.left + r.width / 2, y: r.top + r.height / 2, s: r.height });
+    };
+    measure();
+    document.fonts?.ready.then(measure);
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [desk, step]);
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
@@ -83,11 +97,9 @@ export function Intro({ t }: { t: Messages["intro"] }) {
       ci++;
       const ch = lines[li][ci - 1];
       if (ch && ch !== " ") SND.key();
-      setTyped(() => {
-        const out = lines.slice(0, li);
-        out.push(lines[li].slice(0, ci));
-        return out;
-      });
+      // valeur calculée tout de suite (li/ci changent juste après)
+      const next = [...lines.slice(0, li), lines[li].slice(0, ci)];
+      setTyped(next);
       let delay = 34 + Math.random() * 30;
       if (ci >= lines[li].length) {
         li++;
