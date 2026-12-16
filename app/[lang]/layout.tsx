@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Analytics } from "@vercel/analytics/next";
 import "../globals.css";
 import { THEME_SCRIPT } from "@/components/ThemeLang";
-import { inter, instrument, jetbrains } from "@/lib/fonts";
+import { inter, instrument, jetbrains, montserrat } from "@/lib/fonts";
 import { SITE_URL, hasLocale, locales } from "@/lib/i18n";
 import { getMessages } from "@/lib/messages";
 import { jsonLd, pageMeta, personJsonLd } from "@/lib/seo";
@@ -38,7 +38,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   return (
-    <html lang={lang} data-theme="light" suppressHydrationWarning className={`${inter.variable} ${instrument.variable} ${jetbrains.variable}`}>
+    <html lang={lang} data-theme="light" suppressHydrationWarning className={`${inter.variable} ${instrument.variable} ${jetbrains.variable} ${montserrat.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(personJsonLd(lang)) }} />

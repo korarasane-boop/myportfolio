@@ -13,9 +13,13 @@ import { Mark, Wordmark } from "./Logo";
 
 const SHOTS = [0, 3, 5, 2];
 // délai avant l'étape suivante (ms), compté depuis le début de l'étape
-const NEXT: Record<number, number> = { 1: 2400, 2: 1700, 3: 1800, 4: 1800, 5: 1800, 6: 1600, 7: 1100, 8: 1400 };
+// (calé sur la vidéo de référence : grande marque ~1,7 s, puis une image toutes les ~0,9 s,
+// retour au centre en gris, passage à l'encre, puis la couleur envahit l'écran)
+const NEXT: Record<number, number> = { 1: 1700, 2: 850, 3: 900, 4: 900, 5: 1100, 6: 800, 7: 800, 8: 1000 };
 // durée de l'animation de chaque étape (s)
-const DUR: Record<number, number> = { 1: 1.0, 2: 0.8, 3: 0.8, 4: 0.8, 5: 0.8, 6: 0.8, 7: 0.6, 8: 0.9, 9: 0.3 };
+const DUR: Record<number, number> = { 1: 0.9, 2: 0.8, 3: 0.6, 4: 0.6, 5: 0.6, 6: 0.8, 7: 0.6, 8: 0.9, 9: 0.3 };
+// son joué au début de chaque étape : un « boum » par image, une longue montée quand la couleur arrive
+const STEP_SND: Record<number, () => void> = { 1: SND.boom, 2: SND.boom, 3: SND.boom, 4: SND.boom, 5: SND.boom, 6: SND.riser };
 
 export const INTRO_SCRIPT = `(function(){try{if(sessionStorage.getItem('introSeen')||matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('intro-seen')}else{document.documentElement.classList.add('intro-on')}}catch(e){}})()`;
 
@@ -26,6 +30,7 @@ export function Intro({ t }: { t: Messages["intro"] }) {
   const [leaving, setLeaving] = useState(false);
   const [desk, setDesk] = useState(false);
   const [vh, setVh] = useState(844);
+  const [vw, setVw] = useState(390);
   const [start, setStart] = useState<{ x: number; y: number; s: number } | null>(null);
   const markRef = useRef<HTMLSpanElement>(null);
   const timers = useRef<number[]>([]);
@@ -34,8 +39,13 @@ export function Intro({ t }: { t: Messages["intro"] }) {
     try {
       sessionStorage.setItem("introSeen", "1");
     } catch {}
+    // on coupe tout ce qui restait programmé (étapes, sons, texte tapé)
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+    SND.stopIntro();
     setLeaving(true);
     document.documentElement.classList.remove("intro-on");
+    document.documentElement.classList.add("intro-seen");
     timers.current.push(window.setTimeout(() => setAlive(false), 750));
   }, []);
 
@@ -43,12 +53,17 @@ export function Intro({ t }: { t: Messages["intro"] }) {
   // lecture unique du navigateur (session, taille d'écran) au montage
   /* eslint-disable react-hooks/set-state-in-effect */
   useLayoutEffect(() => {
-    if (document.documentElement.classList.contains("intro-seen")) {
+    let seen = false;
+    try {
+      seen = !!sessionStorage.getItem("introSeen");
+    } catch {}
+    if (seen || document.documentElement.classList.contains("intro-seen")) {
       setAlive(false);
       return;
     }
     setDesk(matchMedia("(min-width: 1024px)").matches);
     setVh(window.innerHeight);
+    setVw(window.innerWidth);
   }, []);
   /* eslint-enable react-hooks/set-state-in-effect */
 
@@ -60,6 +75,7 @@ export function Intro({ t }: { t: Messages["intro"] }) {
       const d = matchMedia("(min-width: 1024px)").matches;
       setDesk(d);
       setVh(window.innerHeight);
+      setVw(window.innerWidth);
       const r = markRef.current?.getBoundingClientRect();
       if (r && r.height) setStart({ x: r.left + r.width / 2, y: r.top + r.height / 2, s: r.height });
     };
@@ -69,21 +85,27 @@ export function Intro({ t }: { t: Messages["intro"] }) {
     return () => window.removeEventListener("resize", measure);
   }, [desk, step]);
 
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  // démontage (ex. clic sur le logo pendant l'intro) : rien ne doit continuer à tourner ni à sonner
+  useEffect(
+    () => () => {
+      timers.current.forEach(clearTimeout);
+      SND.stopIntro();
+    },
+    [],
+  );
 
   // enchaînement automatique des étapes
   useEffect(() => {
-    if (step === 0 || step >= 9) return;
-    const snd = [null, SND.zoom, SND.down, SND.slide, SND.slide, SND.slide, SND.grow, SND.color, SND.flood][step];
-    snd?.();
+    if (leaving || step === 0 || step >= 9) return;
+    STEP_SND[step]?.();
     const id = window.setTimeout(() => setStep((s) => s + 1), NEXT[step]);
     timers.current.push(id);
     return () => clearTimeout(id);
-  }, [step]);
+  }, [step, leaving]);
 
   // texte tapé, lettre par lettre, avec un son de clavier
   useEffect(() => {
-    if (step !== 9) return;
+    if (leaving || step !== 9) return;
     const lines = [t.l1, t.l2, t.l3];
     let li = 0;
     let ci = 0;
@@ -91,7 +113,7 @@ export function Intro({ t }: { t: Messages["intro"] }) {
     const tick = () => {
       if (cancelled) return;
       if (li >= lines.length) {
-        timers.current.push(window.setTimeout(finish, 1200));
+        timers.current.push(window.setTimeout(finish, 1400));
         return;
       }
       ci++;
@@ -100,7 +122,7 @@ export function Intro({ t }: { t: Messages["intro"] }) {
       // valeur calculée tout de suite (li/ci changent juste après)
       const next = [...lines.slice(0, li), lines[li].slice(0, ci)];
       setTyped(next);
-      let delay = 34 + Math.random() * 30;
+      let delay = 50; // frappe régulière, comme la référence
       if (ci >= lines[li].length) {
         li++;
         ci = 0;
@@ -112,37 +134,45 @@ export function Intro({ t }: { t: Messages["intro"] }) {
     return () => {
       cancelled = true;
     };
-  }, [step, t, finish]);
+  }, [step, t, finish, leaving]);
 
   const begin = () => {
-    if (step !== 0) return;
+    if (step !== 0 || leaving) return;
     SND.unlock();
-    SND.touch();
     setStep(1);
   };
 
   if (!alive) return null;
 
   // ---- géométrie de la marque (centre et hauteur en px) pour chaque étape
-  const big = desk ? 210 : 118;
-  const small = desk ? 40 : 30;
-  const mid = desk ? 250 : 150;
-  const cy = vh * 0.44;
-  const by = vh - (desk ? 86 : 78);
+  // Tailles calées sur la référence : au centre, la marque occupe ~60 % de la hauteur d'écran et
+  // la signature ~60 % de la largeur ; en bas, la marque reste grande (~24 % de la hauteur).
+  const SIG = 0.11; // taille de la signature / hauteur de la marque
+  const SIG_W = 16.4; // largeur de « CREAITIVENOLIMIT » en em (capitales + interlettrage .3em)
+  const RATIO = 1.25; // largeur / hauteur de la marque
+  const sigOf = (h: number) => Math.min(h * SIG, (vw * 0.92) / SIG_W); // la signature tient toujours dans l'écran
+  const big = Math.min(vh * 0.56, (vw * (desk ? 0.5 : 0.8)) / RATIO);
+  const small = Math.min(vh * 0.24, (vw * (desk ? 0.3 : 0.5)) / RATIO);
+  const mid = Math.min(vh * 0.66, (vw * (desk ? 0.62 : 0.95)) / RATIO);
+  const gap = (h: number) => h * 0.5 + sigOf(h) * 1.4; // du centre de la marque au centre de la signature
+  const cy = vh * 0.46 - sigOf(big) * 0.9;
+  const by = vh * 0.93 - sigOf(small) * 0.5 - gap(small);
   const BASE = 100; // hauteur réelle du SVG, mis à l'échelle
   type G = { y: number; h: number; sig: number; sigDy: number };
   const geo: Record<number, G> = {
-    1: { y: cy, h: big, sig: desk ? 30 : 17, sigDy: big * 0.5 + (desk ? 40 : 26) },
-    2: { y: by, h: small, sig: desk ? 12 : 9, sigDy: small * 0.5 + 14 },
-    6: { y: cy, h: mid, sig: desk ? 36 : 20, sigDy: mid * 0.5 + (desk ? 44 : 28) },
-    8: { y: cy, h: vh * 7, sig: desk ? 36 : 20, sigDy: vh * 3.6 },
+    1: { y: cy, h: big, sig: sigOf(big), sigDy: gap(big) },
+    2: { y: by, h: small, sig: sigOf(small), sigDy: gap(small) },
+    6: { y: cy, h: mid, sig: sigOf(mid), sigDy: gap(mid) },
+    8: { y: cy, h: vh * 7, sig: sigOf(mid), sigDy: vh * 3.6 },
   };
   const g = step >= 8 ? geo[8] : step >= 6 ? geo[6] : step >= 2 ? geo[2] : geo[1];
   const shot = step <= 1 ? 0 : step >= 5 ? 3 : step - 2;
   const d = DUR[step] ?? 0.8;
   const ease = step === 8 ? "cubic-bezier(.55,0,.9,.4)" : "cubic-bezier(.65,0,.25,1)";
   const tr = (p: string) => `${p} ${d}s ${ease}`;
-  const inkMark = step >= 7;
+  // couleur de la marque et de la signature : claire, puis grise (retour au centre),
+  // puis encre (juste avant que la couleur n'envahisse l'écran)
+  const tint = step >= 7 ? "var(--night)" : step === 6 ? "rgb(253 245 242 / .5)" : "var(--blush50)";
 
   const markStyle: React.CSSProperties =
     step === 0
@@ -151,7 +181,7 @@ export function Intro({ t }: { t: Messages["intro"] }) {
         : { opacity: 0 }
       : {
           transform: `translate(50vw, ${g.y}px) translate(-50%, -50%) scale(${g.h / BASE})`,
-          color: inkMark ? "var(--night)" : "var(--blush50)",
+          color: tint,
           opacity: step >= 9 ? 0 : 1,
           transition: `${tr("transform")}, color ${d}s ease, opacity .3s`,
         };
@@ -240,13 +270,14 @@ export function Intro({ t }: { t: Messages["intro"] }) {
 
       {/* Signature */}
       <span
-        className="pointer-events-none absolute left-1/2 whitespace-nowrap font-bold uppercase"
+        className="pointer-events-none absolute left-1/2 whitespace-nowrap font-extrabold uppercase"
         style={{
           top: step === 0 ? cy + big * 0.5 + 30 : g.y + g.sigDy,
           transform: "translate(-50%, -50%)",
           fontSize: g.sig,
-          letterSpacing: "0.28em",
-          color: inkMark ? "var(--night)" : "var(--blush50)",
+          letterSpacing: "0.3em",
+          fontFamily: "var(--font-sign), var(--font-inter), sans-serif",
+          color: tint,
           opacity: step === 0 || step >= 8 ? 0 : 1,
           transition: `top ${d}s ${ease}, font-size ${d}s ${ease}, color ${d}s, opacity .4s`,
         }}
