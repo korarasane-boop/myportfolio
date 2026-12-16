@@ -33,7 +33,11 @@ export function SignInForm({ demo, linkError }: { demo: boolean; linkError?: str
           The sign-in link did not work ({linkError}). Ask for a new link and open it in this same browser, within a few minutes.
         </p>
       )}
-      {state.status === "error" && <p className="text-[13px] text-[#F2988A]" role="alert">Something went wrong. Please try again.</p>}
+      {state.status === "error" && (
+        <p className="text-[13px] text-[#F2988A]" role="alert">
+          Something went wrong{state.reason ? ` (${state.reason})` : ""}. Please try again in a few minutes.
+        </p>
+      )}
       {pk && <p className="text-[13px] text-mutedDark">Passkeys will be switched on once Supabase is connected. Use the email link for now.</p>}
       {(demo || state.status === "demo") && (
         <p className="text-[13px] text-mutedDark">
