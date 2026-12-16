@@ -22,10 +22,6 @@ export function SentDetails({ t }: { t: Messages["contact"] }) {
           {t.sentSubject}
           {t.subjects[s.subject ?? 0]}
         </span>
-        <span className="text-[13px] text-mu">
-          {t.sentCopy}
-          {s.email || "{{you@example.com}}"}
-        </span>
       </div>
     </>
   );
