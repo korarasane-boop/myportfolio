@@ -6,7 +6,7 @@ import { z } from "zod";
 import { isAdminEmail, sessionClient, studioAccess } from "@/lib/server/auth";
 import { adminClient } from "@/lib/server/supabase";
 
-export type SignInState = { status: "idle" | "sent" | "denied" | "demo" | "error" };
+export type SignInState = { status: "idle" | "sent" | "denied" | "demo" | "error"; reason?: string };
 
 export async function signIn(_: SignInState, form: FormData): Promise<SignInState> {
   const sb = await sessionClient();
@@ -17,7 +17,12 @@ export async function signIn(_: SignInState, form: FormData): Promise<SignInStat
   const h = await headers();
   const origin = `${h.get("x-forwarded-proto") || "https"}://${h.get("host")}`;
   const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: `${origin}/studio/auth/callback` } });
-  return { status: error ? "error" : "sent" };
+  if (error) {
+    console.error("[studio] signInWithOtp:", error.status, error.message);
+    // message court et sans danger (ex. limite d'envoi d'e-mails atteinte)
+    return { status: "error", reason: error.message.slice(0, 160) };
+  }
+  return { status: "sent" };
 }
 
 export async function signOut() {

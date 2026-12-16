@@ -1,7 +1,7 @@
 "use client";
 import Script from "next/script";
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { sendMessage, type ContactState } from "@/app/[lang]/(site)/contact/actions";
 import { SUBJECTS } from "@/lib/contact-schema";
 import { href, type Locale } from "@/lib/i18n";
@@ -42,7 +42,15 @@ export function ContactForm({ lang, t }: { lang: Locale; t: Messages["contact"] 
   const showErr = (k: string, msg: string) => (err[k] ? <p className="text-[13px] text-[#B42318] dark:text-[#F2988A]">{msg}</p> : null);
 
   return (
-    <form ref={formRef} action={action} noValidate className="card flex w-full flex-col gap-[18px] rounded-[28px] p-5 lg:w-[620px] lg:shrink-0 lg:p-8">
+    <form
+      ref={formRef}
+      // envoi manuel : React ne vide pas le formulaire, donc rien n'est perdu en cas d'erreur
+      onSubmit={(e) => {
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget);
+        startTransition(() => action(fd));
+      }}
+      noValidate className="card flex w-full flex-col gap-[18px] rounded-[28px] p-5 lg:w-[620px] lg:shrink-0 lg:p-8">
       <input type="hidden" name="lang" value={lang} />
       <input type="hidden" name="started" value={started} />
       <input type="hidden" name="subject" value={SUBJECTS[subject]} />
