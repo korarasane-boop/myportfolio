@@ -217,7 +217,6 @@ const fr: Messages = {
     sentTitle: "Message *envoyé* !",
     sentText: "Merci {{Name}}. Ton message est bien arrivé — je te réponds sous 24 h.",
     sentSubject: "Sujet · ",
-    sentCopy: "Une copie a été envoyée à ",
     backHome: "Retour à l’accueil",
     seeWork: "Voir mes projets",
   },

@@ -218,7 +218,6 @@ const en = {
     sentTitle: "Message *sent*!",
     sentText: "Thank you {{Name}}. Your message is in my inbox — I’ll get back to you within 24 h.",
     sentSubject: "Subject · ",
-    sentCopy: "A copy was sent to ",
     backHome: "Back home",
     seeWork: "See my work",
   },

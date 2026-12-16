@@ -21,10 +21,10 @@ export function ContactForm({ lang, t }: { lang: Locale; t: Messages["contact"] 
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
   useEffect(() => {
-    if (!state.ok || !formRef.current) return;
-    const fd = new FormData(formRef.current);
+    if (!state.ok) return;
+    // le formulaire est vidé après l'envoi (React 19) : on prend le nom et l'e-mail renvoyés par le serveur
     try {
-      sessionStorage.setItem("sent", JSON.stringify({ name: fd.get("name"), email: fd.get("email"), subject: state.subjectIndex ?? subject }));
+      sessionStorage.setItem("sent", JSON.stringify({ name: state.name, email: state.email, subject: state.subjectIndex ?? subject }));
     } catch {}
     router.push(href(lang, "/contact/sent"));
   }, [state, router, lang, subject]);
