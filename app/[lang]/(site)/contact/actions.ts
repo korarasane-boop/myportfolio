@@ -3,15 +3,14 @@ import { headers } from "next/headers";
 import { Resend } from "resend";
 import { contactSchema, SUBJECTS } from "@/lib/contact-schema";
 import { adminClient } from "@/lib/server/supabase";
+import { contactEmail } from "@/lib/email-template";
 
-export type ContactState = { ok: boolean; errors?: Record<string, true>; error?: "generic" | "rate"; subjectIndex?: number };
+export type ContactState = { ok: boolean; errors?: Record<string, true>; error?: "generic" | "rate"; subjectIndex?: number; name?: string; email?: string };
 
 const SUBJECT_EN = ["Job offer", "Internship", "Freelance project", "Collaboration", "Podcast: guest or idea", "Other"];
 
 // Limite de débit de secours (mémoire) si Supabase n'est pas encore connecté : 3 messages / heure / IP.
 const memory = new Map<string, number[]>();
-
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 async function verifyTurnstile(token: string | null, ip: string) {
   const secret = process.env.TURNSTILE_SECRET_KEY;
@@ -76,18 +75,24 @@ export async function sendMessage(_: ContactState, form: FormData): Promise<Cont
     if (key) {
       const resend = new Resend(key);
       const subj = SUBJECT_EN[SUBJECTS.indexOf(m.subject)];
-      await resend.emails.send({
+      const mail = contactEmail({ name: m.name, email: m.email, subject: subj, message: m.message, locale: m.lang });
+      const { error: sendError } = await resend.emails.send({
         from: process.env.CONTACT_FROM_EMAIL || "LadyCreAItive <onboarding@resend.dev>",
         to: process.env.CONTACT_TO_EMAIL || "rasanedev@gmail.com",
         replyTo: m.email,
         subject: `[Portfolio] ${subj} — ${m.name}`,
-        html: `<p><b>${esc(m.name)}</b> &lt;${esc(m.email)}&gt;</p><p><b>${esc(subj)}</b></p><p style="white-space:pre-wrap">${esc(m.message)}</p>`,
+        html: mail.html,
+        text: mail.text,
       });
+      if (sendError) {
+        console.error("[contact] resend", sendError);
+        if (!db) throw sendError; // sans base de données, le message serait perdu
+      }
     }
     if (!db && !key) console.warn("[contact] Supabase et Resend ne sont pas encore configurés : message non transmis.");
   } catch (e) {
     console.error("[contact]", e);
     return { ok: false, error: "generic" };
   }
-  return { ok: true, subjectIndex: SUBJECTS.indexOf(m.subject) };
+  return { ok: true, subjectIndex: SUBJECTS.indexOf(m.subject), name: m.name, email: m.email };
 }

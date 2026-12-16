@@ -5,7 +5,7 @@ import { signIn, type SignInState } from "@/app/[lang]/studio/actions";
 import { Icon } from "../Icon";
 import { LogoFull } from "../Logo";
 
-export function SignInForm({ demo }: { demo: boolean }) {
+export function SignInForm({ demo, linkError }: { demo: boolean; linkError?: string }) {
   const [state, action, pending] = useActionState<SignInState, FormData>(signIn, { status: "idle" });
   const [pk, setPk] = useState(false);
   return (
@@ -28,6 +28,11 @@ export function SignInForm({ demo }: { demo: boolean }) {
         Use my passkey
       </button>
       {state.status === "sent" && <p className="text-[13px] text-blush" role="status">If this email is allowed, the sign-in link is on its way.</p>}
+      {linkError && state.status === "idle" && (
+        <p className="text-[13px] text-[#F2988A]" role="alert">
+          The sign-in link did not work ({linkError}). Ask for a new link and open it in this same browser, within a few minutes.
+        </p>
+      )}
       {state.status === "error" && <p className="text-[13px] text-[#F2988A]" role="alert">Something went wrong. Please try again.</p>}
       {pk && <p className="text-[13px] text-mutedDark">Passkeys will be switched on once Supabase is connected. Use the email link for now.</p>}
       {(demo || state.status === "demo") && (
